@@ -17,9 +17,11 @@ The application runs locally. It has no installer, telemetry, or network request
 
 ## Linux and Steam Deck
 
-Download the single-file [`WendysDash.sh`](https://github.com/TehLinkz/wendys-dash/releases/latest/download/WendysDash.sh) script from [Releases](https://github.com/TehLinkz/wendys-dash/releases). In Steam Deck's Desktop Mode, run `bash ~/Downloads/WendysDash.sh` from Konsole, then choose **Apply patch**. It uses system Python 3 and KDialog/Zenity for simple dialogs, with text prompts as a fallback. No .NET bundle or extra Python packages are needed.
+For the easiest setup, download **[WendysDash.desktop](https://github.com/TehLinkz/wendys-dash/releases/latest/download/WendysDash.desktop)** in Steam Deck's Desktop Mode. Open the downloaded file in Dolphin, approve the normal launch prompt, and choose **Apply patch**. It contains the patcher: no commands, extraction, installer, or additional download is needed. Open it again to undo.
 
-A packaged script with instructions and checksums is also available on Releases. Development builds are available as **WendysDash-linux** artifacts on [Actions](https://github.com/TehLinkz/wendys-dash/actions). See [the Steam Deck guide](docs/STEAM_DECK.md) for details. Automated tests run on Ubuntu; physical Steam Deck testing is still needed.
+The original [`WendysDash.sh`](https://github.com/TehLinkz/wendys-dash/releases/latest/download/WendysDash.sh) is still available for other Linux setups and terminal use. Both use the same patch format and automatic Steam-library detection, including SD cards. They use system Python 3 and KDialog/Zenity for dialogs. No .NET bundle or extra Python packages are needed.
+
+A small archive with the launcher, script, and instructions is also available on Releases. Development builds are available as **WendysDash-linux** artifacts on [Actions](https://github.com/TehLinkz/wendys-dash/actions). See [the Steam Deck guide](docs/STEAM_DECK.md) for setup steps and troubleshooting. Automated tests run on Ubuntu; physical Steam Deck testing is still needed.
 
 ## Features
 
@@ -77,14 +79,14 @@ This opens the real form against a temporary synthetic game folder. Its process 
 
 The dependency-free check runner covers apply and exact undo; duplicate operations; UTF-8 and BOM preservation; preservation of unrelated edits; both common newline styles; modified or duplicate patch markers; corrupt-backup protection; running-game checks; incompatible layouts; an existing inline modification; and files locked by another writer. Test fixtures contain synthetic code and are removed after the run.
 
-GitHub Actions builds the Windows app and tests the Linux script on pushes and pull requests. It uploads downloadable packages for both platforms. Linux checks also verify compatibility with the Windows patch format. The build workflow has read-only repository access. A separate version-specific publishing workflow promotes the verified v1.1.0 build to Releases, with checksums checked before publication. Releases published by that workflow show **github-actions** as the publisher. The workflows use the official [checkout](https://github.com/actions/checkout) and [upload-artifact](https://github.com/actions/upload-artifact) actions.
+GitHub Actions builds the Windows app and tests the Linux script and desktop launcher on pushes and pull requests. It uploads downloadable packages for both platforms. Linux checks also verify compatibility with the Windows patch format. The launcher is generated from the script by `linux/build_desktop.py`; it embeds the exact script bytes and makes no network requests. The build workflow has read-only repository access. Separate version-specific publishing workflows promote verified builds to Releases, with checksums checked before publication. Those releases show **github-actions** as the publisher. The workflows use the official [checkout](https://github.com/actions/checkout) and [upload-artifact](https://github.com/actions/upload-artifact) actions.
 
 ## Publishing a release
 
 1. Push this source tree to your repository.
 2. Run `build.ps1 -Test -Package`, or download the successful build artifact from Actions.
-3. While signed in as TehLinkz, create or edit a GitHub release and attach the desired build files. Keep `WendyQuestDashPatcher.exe` directly downloadable for Windows users. Attach `WendysDash.sh`, `WendysDash-1.1.0-linux.tar.gz`, and `SHA256SUMS-linux.txt` for Linux users.
-4. Use [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) for Windows or [`docs/RELEASE_NOTES_LINUX.md`](docs/RELEASE_NOTES_LINUX.md) for the Linux release description.
+3. Create a release manually or use a version-specific publishing workflow. Keep `WendyQuestDashPatcher.exe` directly downloadable for Windows users. Attach `WendysDash.desktop`, `WendysDash.sh`, `WendysDash-1.1.1-linux.tar.gz`, and `SHA256SUMS-linux.txt` for Linux users.
+4. Use [`docs/RELEASE_NOTES_1.1.1.md`](docs/RELEASE_NOTES_1.1.1.md) for the current release description.
 
 The binary is unsigned. A public publisher can add Authenticode signing with their own certificate. The source and release package contain no game code or assets.
 

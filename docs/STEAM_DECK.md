@@ -1,23 +1,28 @@
 # Wendy's Dash for Linux and Steam Deck
 
-**`WendysDash.sh` is the entire Linux patcher.** It has simple Apply/Undo dialogs and detects Wendy Quest on internal storage and SD cards. No installer, .NET runtime, pip packages, administrator password, or SteamOS system changes are needed. It uses Bash and Python 3's standard library, plus KDialog or Zenity for desktop dialogs. Without a dialog tool, it offers text prompts in Konsole.
+**Download `WendysDash.desktop` for the easiest setup.** It opens the patcher's Apply/Undo dialogs directly. No commands, extraction, installer, or administrator password are needed for the normal Steam Deck flow. The launcher contains the same patcher as `WendysDash.sh` and works offline after downloading.
 
 ## Use on Steam Deck
 
 1. Close Wendy Quest and switch to **Desktop Mode**.
-2. Download **`WendysDash.sh`** into Downloads.
-3. Open **Konsole** and run:
-
-   ```sh
-   bash ~/Downloads/WendysDash.sh
-   ```
-
-4. Check the detected game folder, then choose **Apply patch**. If the game isn't found, a folder picker opens.
+2. Download **[WendysDash.desktop](https://github.com/TehLinkz/wendys-dash/releases/latest/download/WendysDash.desktop)**.
+3. Open **Dolphin → Downloads**, then open **Wendy's Dash** / `WendysDash.desktop`. Approve the normal prompt to trust or run the downloaded launcher.
+4. Check the automatically detected game folder and choose **Apply patch**. If the game isn't found, a folder picker opens.
 5. Return to Gaming Mode and launch Wendy Quest normally. **Hold X to run; release it to walk.** Keyboard Shift also works.
 
-After downloading, you can also enable **Properties → Permissions → Is executable** and run the script from Dolphin. The small `.tar.gz` download preserves the script's executable permission when extracted.
+If it opens as text or execution is disabled, right-click the file, open **Properties → Permissions**, enable **Is executable**, and open it again. Keep the filename ending in `.desktop`; if your browser added `.download`, remove that final extension. Launch the saved file from Dolphin rather than the browser's preview.
 
-To undo, close the game and run the same script again. It offers **Undo patch** when the patch is installed. The script recognizes patches made by the Windows application too.
+To undo, close the game and open the same launcher again. It offers **Undo patch** when the patch is installed. It recognizes patches made by the Windows application too. You can keep the launcher on your Desktop for later use.
+
+## Other Linux systems and the shell-script option
+
+The launcher uses Bash, the standard `base64` utility, Python 3, and KDialog or Zenity for dialogs. Standard Steam Deck Desktop Mode is the intended environment. Nothing is downloaded or installed when it runs, and it does not require .NET or extra Python packages.
+
+`WendysDash.sh` remains available for users who prefer a shell script or need text prompts:
+
+```sh
+bash ~/Downloads/WendysDash.sh
+```
 
 ## Find the game manually
 
@@ -50,14 +55,17 @@ These explicit commands print their results directly and do not open dialogs. `-
 
 ## Testing
 
-The script is tested through Bash on an Ubuntu CI runner using synthetic game files. Checks cover apply/undo, Windows patch compatibility, backups, conflicting edits, file locks, running-game guards, Steam library discovery, and dialog action/cancellation behavior. **A physical Steam Deck has not been tested yet.** The script does not establish the game's compatibility with a particular Proton version.
+The script is tested through Bash on an Ubuntu CI runner using synthetic game files. Checks cover apply/undo, Windows patch compatibility, backups, conflicting edits, file locks, running-game guards, Steam library discovery, and dialog action/cancellation behavior. The generated launcher is validated with `desktop-file-validate` and launched through GLib's actual desktop-entry parser, with a substituted dialog command, to check detection, apply, exact undo, and the missing-Python error. **A physical Steam Deck and its trust prompt have not been tested yet.** The patcher does not establish the game's compatibility with a particular Proton version.
 
 Run the tests on Linux with:
 
 ```sh
 bash -n linux/WendysDash.sh
 python3 linux/test_script.py
+python3 linux/build_desktop.py
+desktop-file-validate artifacts/WendysDash.desktop
+/usr/bin/python3 linux/test_desktop.py
 ```
 
-The app does not connect to the network or include any game files.
+The launcher test requires `desktop-file-utils` and PyGObject/Gio on the development machine. These are test tools, not additional patcher dependencies. The app does not connect to the network or include any game files.
 
